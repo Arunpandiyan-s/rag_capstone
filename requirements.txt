@@ -1,0 +1,23 @@
+# --- Web framework ---------------------------------------------------------
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# --- RAG pipeline (versions pinned per notebook cell 79) --------------------
+langchain==0.3.27
+langchain-community==0.3.27
+langchain-huggingface==0.3.1
+langchain-google-genai==2.0.7
+chromadb==0.5.23
+
+# --- PDF loading -------------------------------------------------------------
+pypdf==5.1.0
+
+# --- Embeddings ---------------------------------------------------------------
+sentence-transformers==3.3.1
+
+# --- Data utilities -------------------------------------------------------------
+numpy==1.26.4
+pandas==2.2.3
