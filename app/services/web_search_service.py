@@ -40,7 +40,7 @@ class TavilySearchProvider(WebSearchProvider):
         self._api_key = api_key
         self._endpoint = "https://api.tavily.com/search"
 
-    def search(self, query: str, max_results: int = 5) -> list[WebSource]:
+    def search(self, query: str, max_results: int = 2) -> list[WebSource]:
         """Query Tavily Search API and map results to WebSource objects."""
         if not self._api_key:
             logger.warning("Tavily API key is missing. Skipping web search.")
@@ -51,7 +51,7 @@ class TavilySearchProvider(WebSearchProvider):
             "query": query,
             "search_depth": "basic",
             "max_results": max_results,
-            "include_answer": False,
+            "include_answer": True,
             "include_raw_content": False,
         }
 
@@ -88,7 +88,7 @@ class WebSearchService:
     def __init__(self, provider: WebSearchProvider) -> None:
         self._provider = provider
 
-    def search(self, query: str, max_results: int = 5) -> list[WebSource]:
+    def search(self, query: str, max_results: int = 2) -> list[WebSource]:
         """Perform web search using the active provider."""
         return self._provider.search(query=query, max_results=max_results)
 

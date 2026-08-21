@@ -24,7 +24,7 @@ class ChatService:
 
         Args:
             request: The incoming `ChatRequest` containing question, session_id,
-                     selected_document_ids, and enable_web_search flag.
+                     selected_document_ids, enable_web_search, user_id, and request_id.
 
         Returns:
             A populated `ChatResponse`.
@@ -35,4 +35,6 @@ class ChatService:
             session_id=request.session_id,
             selected_document_ids=request.selected_document_ids,
             enable_web_search=request.enable_web_search,
+            user_id=request.user_id,
+            request_id=request.request_id,
         )

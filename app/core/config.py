@@ -34,14 +34,19 @@ class Settings(BaseSettings):
     # --- Application ---------------------------------------------------
     APP_NAME: str = "Agentic RAG Backend"
     APP_ENV: Literal["development", "staging", "production"] = "development"
+    DEBUG: bool = False
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    # --- API -----------------------------------------------------------
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
 
     # --- Google Gemini LLM ----------------------------------------------
     GOOGLE_API_KEY: str = Field(
         default=...,
         description="API key for Google Generative AI (Gemini). Required.",
     )
-    LLM_MODEL: str = "gemini-2.5-flash"
+    LLM_MODEL: str = Field(default="gemini-2.5-flash", alias="GEMINI_MODEL")
     LLM_TEMPERATURE: float = 0.0
     LLM_TIMEOUT_SECONDS: int = 60
 
@@ -63,8 +68,12 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP: int = 100
 
     # --- Vector store (ChromaDB) -------------------------------------------
-    CHROMA_PATH: str = "./chroma_db"
+    CHROMA_PATH_RAW: str = Field(default="./chroma_db", alias="CHROMA_PERSIST_DIRECTORY")
     COLLECTION_NAME: str = "agentic_rag"
+
+    @property
+    def CHROMA_PATH(self) -> str:  # noqa: N802
+        return self.CHROMA_PATH_RAW
 
     # --- Retrieval ----------------------------------------------------------
     TOP_K: int = 3
@@ -78,6 +87,33 @@ class Settings(BaseSettings):
     # --- CORS -----------------------------------------------------------------
     # Comma-separated in the environment (e.g. "https://a.com,https://b.com").
     CORS_ALLOW_ORIGINS_RAW: str = Field(default="*", alias="CORS_ALLOW_ORIGINS")
+
+    # --- PostgreSQL -----------------------------------------------------------
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_DB: str = "rag_db"
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = "123456"
+    DATABASE_URL_RAW: str = Field(default="", alias="DATABASE_URL")
+
+    @property
+    def DATABASE_URL(self) -> str:  # noqa: N802
+        if self.DATABASE_URL_RAW.strip():
+            return self.DATABASE_URL_RAW.strip()
+        return (
+            f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        )
+
+    # --- JWT / Auth -----------------------------------------------------------
+    SECRET_KEY: str = "change_this_secret_key_in_production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+    # --- Cost Configuration ---------------------------------------------------
+    LLM_INPUT_COST_PER_1M: float = 0.15
+    LLM_OUTPUT_COST_PER_1M: float = 0.60
+    LLM_CURRENCY: str = "USD"
 
     @property
     def ALLOWED_UPLOAD_EXTENSIONS(self) -> tuple[str, ...]:  # noqa: N802

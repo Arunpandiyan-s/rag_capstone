@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import chat, documents, health, history, upload
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.database.session import create_tables_if_not_exists
 from app.services.web_search_service import WebSearchError
 from app.utils.exceptions import (
     EmbeddingGenerationError,
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings)
     settings.ensure_directories()
+    create_tables_if_not_exists()
 
     app = FastAPI(
         title=settings.APP_NAME,
@@ -84,6 +86,15 @@ def create_app() -> FastAPI:
     app.include_router(documents.router)
     app.include_router(chat.router)
     app.include_router(history.router)
+
+    @app.get("/", tags=["Root"])
+    async def root():
+        return {
+            "status": "healthy",
+            "message": f"Welcome to {settings.APP_NAME}",
+            "docs": "/docs",
+            "health": "/health",
+        }
 
     logger.info("%s initialized (env=%s)", settings.APP_NAME, settings.APP_ENV)
     return app

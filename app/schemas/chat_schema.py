@@ -22,6 +22,14 @@ class ChatRequest(BaseModel):
         default=DEFAULT_SESSION_ID,
         description="Identifies the chat session for history logging.",
     )
+    user_id: str = Field(
+        default="default_user",
+        description="Identifies the user for analytics and access control.",
+    )
+    request_id: Optional[str] = Field(
+        default=None,
+        description="Unique request tracing identifier. Generated if not provided.",
+    )
     selected_document_ids: list[str] = Field(
         default_factory=list,
         description="List of document IDs selected for retrieval filter.",
@@ -62,6 +70,20 @@ class RetrievalMetadata(BaseModel):
     )
 
 
+class LLMUsageInfo(BaseModel):
+    """LLM invocation usage and cost analytics details."""
+
+    model: str
+    stage: str
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    input_cost: float
+    output_cost: float
+    total_cost: float
+    latency_ms: float
+
+
 class ChatResponse(BaseModel):
     """Response body for POST /chat."""
 
@@ -79,6 +101,12 @@ class ChatResponse(BaseModel):
     )
     retrieval_metadata: Optional[RetrievalMetadata] = Field(
         default=None, description="Detailed retrieval stats."
+    )
+    usage: Optional[LLMUsageInfo] = Field(
+        default=None, description="LLM usage and cost analytics for this request."
+    )
+    usages: list[LLMUsageInfo] = Field(
+        default_factory=list, description="List of all LLM usages captured across stages."
     )
     sources: list[SourceChunk] = Field(
         default_factory=list,

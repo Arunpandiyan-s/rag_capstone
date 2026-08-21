@@ -25,6 +25,7 @@ from app.services.rag_service import RagService
 from app.services.retrieval_service import FilteredRetrievalService, build_retriever_service
 from app.services.routing_service import RoutingService
 from app.services.upload_service import UploadService
+from app.services.usage_tracker import UsageTracker
 from app.services.vector_store_service import VectorStoreService
 from app.services.web_search_service import WebSearchService, build_web_search_service
 
@@ -42,9 +43,15 @@ def get_vector_store_service() -> VectorStoreService:
 
 
 @lru_cache
+def get_usage_tracker() -> UsageTracker:
+    settings = get_settings()
+    return UsageTracker(settings)
+
+
+@lru_cache
 def get_llm_service() -> LLMService:
     settings = get_settings()
-    return LLMService(settings)
+    return LLMService(settings, usage_tracker=get_usage_tracker())
 
 
 @lru_cache

@@ -35,13 +35,9 @@ class RagService:
         history_store: ChatHistoryStore,
     ) -> None:
         self._retriever = retriever
+        self._prompt = prompt
+        self._llm_service = llm_service
         self._history_store = history_store
-        self._chain = (
-            {"context": retriever, "question": lambda x: x}
-            | prompt
-            | llm_service.llm
-            | StrOutputParser()
-        )
 
     def answer(self, question: str, session_id: str) -> ChatResponse:
         """Answer a question using retrieval-augmented generation.
@@ -64,7 +60,16 @@ class RagService:
             raise RetrievalError("Failed to retrieve context for the question") from exc
 
         try:
-            answer_text = self._chain.invoke(question)
+            formatted_chunks = [d.page_content for d in source_docs]
+            context_str = "\n\n".join(formatted_chunks)
+            formatted_prompt = self._prompt.format_messages(context=context_str, question=question)
+
+            result = self._llm_service.invoke(
+                prompt=formatted_prompt,
+                stage="rag_answer",
+                session_id=session_id,
+            )
+            answer_text = result.content
         except Exception as exc:  # noqa: BLE001
             logger.exception("LLM generation failed for question: %s", question)
             raise LLMGenerationError("Failed to generate an answer") from exc
